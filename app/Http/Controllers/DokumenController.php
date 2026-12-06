@@ -185,7 +185,7 @@ public function uploadBanyakProgress(int $batch)
     public function storeBanyak(Request $request): \Illuminate\Http\JsonResponse
     {
         $request->validate([
-            'files' => ['required', 'array', 'min:1'],
+            'files' => ['required', 'array', 'min:1', 'max:100'],
             'files.*' => [
                 'required',
                 'file',
@@ -196,6 +196,7 @@ public function uploadBanyakProgress(int $batch)
             'files.required' => 'Pilih minimal satu file PDF.',
             'files.array' => 'Format file tidak valid.',
             'files.min' => 'Pilih minimal satu file PDF.',
+            'files.max' => 'Maksimal 100 PDF dalam satu kali upload.',
             'files.*.required' => 'File PDF wajib diunggah.',
             'files.*.mimes' => 'Semua file harus berformat PDF.',
             'files.*.max' => 'Ukuran setiap file maksimal 100 MB.',
@@ -379,15 +380,6 @@ public function uploadBanyakProgress(int $batch)
      */
     public function destroy(Dokumen $dokumen): RedirectResponse
     {
-        if (
-            $dokumen->file_path &&
-            Storage::disk('public')->exists($dokumen->file_path)
-        ) {
-            Storage::disk('public')->delete(
-                $dokumen->file_path
-            );
-        }
-
         AuditHelper::catat(
             'Hapus Dokumen',
             'Dokumen',

@@ -1120,11 +1120,13 @@ document.addEventListener('DOMContentLoaded', function () {
 
         summary.classList.remove('d-none');
         preview.classList.remove('d-none');
-        btnUpload.disabled = false;
+        const melebihiBatas = files.length > 100;
+        btnUpload.disabled = melebihiBatas;
 
-        fileCount.textContent =
-            files.length + (files.length === 1 ? ' file' : ' file') +
-            ' siap untuk diupload';
+        fileCount.textContent = melebihiBatas
+            ? files.length + ' file dipilih. Maksimal 100 PDF; kurangi jumlah file.'
+            : files.length + (files.length === 1 ? ' file' : ' file') +
+                ' siap untuk diupload';
 
         const title = document.createElement('div');
         title.className = 'upload-many-preview-title';
@@ -1229,6 +1231,11 @@ preview.appendChild(item);        });
 
     form.addEventListener('submit', async function (event) {
     event.preventDefault();
+
+    if (fileInput.files.length > 100) {
+        renderFiles();
+        return;
+    }
 
     if (btnUpload.disabled || fileInput.files.length === 0) {
         return;
@@ -1348,8 +1355,6 @@ nama.style.cssText = 'display:block; font-size:13px; font-weight:700; color:#1e2
             throw new Error('Alamat pemantauan progres tidak tersedia.');
         }
 
-        updateProgress(0, 'PDF masuk antrean OCR...', 2);
-
         let gagalBerturut = 0;
 
         while (!selesai) {
@@ -1420,6 +1425,11 @@ nama.style.cssText = 'display:block; font-size:13px; font-weight:700; color:#1e2
                 2
             );
         }
+
+        updateProgress(0, 'PDF masuk antrean OCR...', 2);
+
+
+       
 
     } catch (error) {
         updateProgress(

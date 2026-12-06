@@ -205,6 +205,9 @@ $polaCoba = [
 
     // 2. Cadangan: tanggal yang diikuti jam, mis. 07-10-2026|15:36
     '/' . $tgl . '\s*[|Il1!\[\]\/\\\\]?\s*\d{1,2}\s*[:.;]\s*\d{2}/u',
+
+    // 3. Cadangan terakhir: tanggal pengesahan setelah Indramayu.
+    '/\bIndramayu\b[ \t]*[,.:\-]?[ \t]*' . $tgl . '(?!\d)/iu',
 ];
 
 foreach ($polaCoba as $pola) {
@@ -440,8 +443,8 @@ return [
         $pesanError = $e->getMessage();
 
         if (str_contains($pesanError, 'Tanggal TTD tidak ditemukan')) {
-            $alasan = 'Tanggal dokumen tidak ditemukan. Pastikan tulisan "Pada waktu : dd-mm-yyyy" '
-                . 'ada di bagian bawah halaman pertama dan terbaca jelas.';
+            $alasan = 'Tanggal dokumen tidak ditemukan. Pastikan tanggal pada tulisan "Pada waktu" '
+                . 'atau setelah "Indramayu" di halaman pertama terbaca jelas.';
         } elseif (str_contains($pesanError, 'PDF tidak berhasil dikonversi')
             || str_contains($pesanError, 'pdftoppm gagal')) {
             $alasan = 'PDF tidak dapat dibuka atau dikonversi menjadi gambar. '
