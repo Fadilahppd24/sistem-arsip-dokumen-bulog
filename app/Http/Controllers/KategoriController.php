@@ -234,7 +234,7 @@ class KategoriController extends Controller
             ->findOrFail($id);
 
         // Tidak boleh hapus permanen kalau masih punya dokumen
-        if ($kategori->dokumens()->count() > 0) {
+        if ($kategori->dokumens()->withTrashed()->count() > 0) {
             return redirect()
                 ->route('kategori.index')
                 ->with(
@@ -288,7 +288,7 @@ class KategoriController extends Controller
         foreach ($kategoris as $kategori) {
 
             // Tidak boleh hapus permanen jika masih memiliki dokumen
-            if ($kategori->dokumens()->count() > 0) {
+            if ($kategori->dokumens()->withTrashed()->count() > 0) {
                 $ditolak++;
                 continue;
             }
