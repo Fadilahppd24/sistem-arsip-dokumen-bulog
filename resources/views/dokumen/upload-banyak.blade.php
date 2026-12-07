@@ -237,6 +237,24 @@
 
 </div>
 
+    {{-- ================= POPUP BATAS UPLOAD ================= --}}
+    <div id="uploadLimitModal" class="upload-limit-overlay" aria-hidden="true">
+        <div class="upload-limit-card" role="alertdialog" aria-modal="true"
+             aria-labelledby="uploadLimitTitle" aria-describedby="uploadLimitMessage">
+            <div class="upload-limit-icon">
+                <i class="bi bi-exclamation-triangle-fill"></i>
+            </div>
+            <h3 id="uploadLimitTitle">Batas Upload Terlampaui</h3>
+            <p id="uploadLimitMessage">
+                Maksimal 100 file PDF dalam satu kali upload. Silakan kurangi jumlah file yang dipilih.
+            </p>
+            <div class="upload-limit-count" id="uploadLimitCount">101 PDF dipilih · Maksimal 100 PDF</div>
+            <button type="button" class="upload-limit-button" id="btnCloseUploadLimit">
+                <i class="bi bi-check2"></i> Mengerti
+            </button>
+        </div>
+    </div>
+
     {{-- ================= LOADING BULOG ================= --}}
     <div id="bulogProcessingOverlay" class="bulog-processing-overlay" aria-hidden="true">
         <div class="bulog-processing-card">
@@ -1085,6 +1103,111 @@ body.dark-mode .upload-many-file-number {
     .bulog-processing-note { align-items: flex-start; }
 }
 
+
+/* =========================================================
+   POPUP BATAS UPLOAD - GAYA SENADA DENGAN OVERLAY BULOG
+========================================================= */
+.upload-limit-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 100000;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(8, 25, 52, .72);
+    backdrop-filter: blur(7px);
+}
+
+.upload-limit-overlay.show {
+    display: flex;
+}
+
+.upload-limit-card {
+    width: min(430px, 100%);
+    padding: 30px 28px 26px;
+    border: 1px solid rgba(255, 255, 255, .8);
+    border-radius: 22px;
+    background: #fff;
+    box-shadow: 0 25px 80px rgba(0, 0, 0, .25);
+    text-align: center;
+    animation: uploadLimitAppear .2s ease-out;
+}
+
+.upload-limit-icon {
+    width: 68px;
+    height: 68px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 16px;
+    border: 5px solid #fff4e5;
+    border-radius: 20px;
+    background: #fff0d9;
+    color: #e58a19;
+    font-size: 29px;
+    box-shadow: 0 8px 22px rgba(229, 138, 25, .13);
+}
+
+.upload-limit-card h3 {
+    margin: 0 0 9px;
+    color: #123b78;
+    font-size: 21px;
+    font-weight: 800;
+}
+
+.upload-limit-card p {
+    margin: 0 auto 15px;
+    color: #718096;
+    font-size: 13px;
+    line-height: 1.65;
+}
+
+.upload-limit-count {
+    margin-bottom: 20px;
+    padding: 10px 12px;
+    border: 1px solid #f3dfc2;
+    border-radius: 10px;
+    background: #fff9f0;
+    color: #9a641e;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.upload-limit-button {
+    min-width: 130px;
+    padding: 10px 20px;
+    border: 0;
+    border-radius: 10px;
+    background: #1458ad;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: .2s ease;
+}
+
+.upload-limit-button:hover {
+    background: #0f478e;
+    transform: translateY(-1px);
+}
+
+@keyframes uploadLimitAppear {
+    from { opacity: 0; transform: translateY(8px) scale(.98); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@media (max-width: 576px) {
+    .upload-limit-card {
+        padding: 25px 20px 22px;
+        border-radius: 18px;
+    }
+
+    .upload-limit-card h3 {
+        font-size: 19px;
+    }
+}
+
 </style>
 
 @push('scripts')
@@ -1101,6 +1224,41 @@ document.addEventListener('DOMContentLoaded', function () {
     const dropzone = document.getElementById('dropzoneMany');
     const form = document.getElementById('uploadManyForm');
 
+    const uploadLimitModal = document.getElementById('uploadLimitModal');
+    const uploadLimitCount = document.getElementById('uploadLimitCount');
+    const btnCloseUploadLimit = document.getElementById('btnCloseUploadLimit');
+    let peringatanBatasDitampilkan = false;
+
+    function tampilkanPeringatanBatas(jumlahFile) {
+        uploadLimitCount.textContent =
+            jumlahFile + ' PDF dipilih · Maksimal 100 PDF';
+        uploadLimitModal.classList.add('show');
+        uploadLimitModal.setAttribute('aria-hidden', 'false');
+        document.body.style.overflow = 'hidden';
+        btnCloseUploadLimit.focus();
+    }
+
+    function tutupPeringatanBatas() {
+        uploadLimitModal.classList.remove('show');
+        uploadLimitModal.setAttribute('aria-hidden', 'true');
+        document.body.style.overflow = '';
+    }
+
+    btnCloseUploadLimit.addEventListener('click', tutupPeringatanBatas);
+
+    uploadLimitModal.addEventListener('click', function (event) {
+        if (event.target === uploadLimitModal) {
+            tutupPeringatanBatas();
+        }
+    });
+
+    document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape' && uploadLimitModal.classList.contains('show')) {
+            tutupPeringatanBatas();
+        }
+    });
+
+
     function formatSize(bytes) {
         return (bytes / 1024 / 1024).toFixed(2) + ' MB';
     }
@@ -1113,6 +1271,7 @@ document.addEventListener('DOMContentLoaded', function () {
             preview.classList.add('d-none');
             summary.classList.add('d-none');
             btnUpload.disabled = true;
+            peringatanBatasDitampilkan = false;
             return;
         }
 
@@ -1127,6 +1286,13 @@ document.addEventListener('DOMContentLoaded', function () {
             ? files.length + ' file dipilih. Maksimal 100 PDF; kurangi jumlah file.'
             : files.length + (files.length === 1 ? ' file' : ' file') +
                 ' siap untuk diupload';
+
+        if (melebihiBatas && !peringatanBatasDitampilkan) {
+            tampilkanPeringatanBatas(files.length);
+            peringatanBatasDitampilkan = true;
+        } else if (!melebihiBatas) {
+            peringatanBatasDitampilkan = false;
+        }
 
         const title = document.createElement('div');
         title.className = 'upload-many-preview-title';
