@@ -12,4 +12,5 @@ return [
 
     'oauth_client' => env('GOOGLE_OAUTH_CLIENT', 'storage/app/google/oauth-client.json'),
     'oauth_token'  => env('GOOGLE_OAUTH_TOKEN', 'storage/app/google/oauth-token.json'),
+        'hapus_lokal' => env('DRIVE_HAPUS_LOKAL', false),
 ];

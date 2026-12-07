@@ -10,6 +10,7 @@ use App\Http\Controllers\UserController;
 use App\Http\Controllers\AuditLogController;
 use App\Http\Controllers\TrashController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\BerkasDokumenController; // BARU
 
 
 /*
@@ -245,6 +246,10 @@ Route::put('/kategori/{kategori}', [KategoriController::class, 'update'])
 
     Route::get('/dokumen/{dokumen}/file', [DokumenController::class, 'file'])
         ->name('dokumen.file');
+
+    // BARU: tampilkan PDF dari server, atau dari Google Drive kalau file server sudah tidak ada
+    Route::get('/dokumen/{dokumen}/berkas', [BerkasDokumenController::class, 'tampil'])
+        ->name('dokumen.berkas');
 
     Route::get('/dokumen/{dokumen}', [DokumenController::class, 'show'])
         ->name('dokumen.show');

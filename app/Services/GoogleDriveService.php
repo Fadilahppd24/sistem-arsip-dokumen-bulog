@@ -58,4 +58,12 @@ class GoogleDriveService
 
         return ['id' => $file->id, 'url' => $file->webViewLink];
     }
+
+    /** Ambil isi file PDF dari Drive (untuk ditampilkan di web). */
+    public function download(string $fileId): string
+    {
+        $response = $this->drive->files->get($fileId, ['alt' => 'media']);
+
+        return $response->getBody()->getContents();
+    }
 }
