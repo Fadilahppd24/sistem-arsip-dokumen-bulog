@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Helpers\AuditHelper;
 use App\Models\Kategori;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -71,7 +72,9 @@ class KategoriController extends Controller
         }
 
         // Simpan kategori
-        Kategori::create($validated);
+        $kategori = Kategori::create($validated);
+        AuditHelper::catat('Tambah Kategori', 'Kategori', $kategori->id,
+            'Menambahkan kategori ' . $kategori->nama);
 
         return redirect()
             ->route('kategori.index')
@@ -128,6 +131,8 @@ class KategoriController extends Controller
 
         // Update kategori
         $kategori->update($validated);
+        AuditHelper::catat('Edit Kategori', 'Kategori', $kategori->id,
+            'Memperbarui kategori ' . $kategori->nama);
 
         return redirect()
             ->route('kategori.index')
@@ -145,6 +150,8 @@ class KategoriController extends Controller
         $jumlahDokumen = $kategori->dokumens()->count();
 
         $kategori->delete();
+        AuditHelper::catat('Hapus Kategori', 'Kategori', $kategori->id,
+            'Memindahkan kategori ke daftar terhapus: ' . $kategori->nama);
 
         if ($jumlahDokumen > 0) {
             return redirect()
@@ -216,6 +223,8 @@ class KategoriController extends Controller
             ->findOrFail($id);
 
         $kategori->restore();
+        AuditHelper::catat('Restore Kategori', 'Kategori', $kategori->id,
+            'Memulihkan kategori ' . $kategori->nama);
 
         return redirect()
             ->route('kategori.index')
@@ -243,7 +252,10 @@ class KategoriController extends Controller
                 );
         }
 
+        $namaKategori = $kategori->nama;
         $kategori->forceDelete();
+        AuditHelper::catat('Hapus Permanen Kategori', 'Kategori', $id,
+            'Menghapus permanen kategori ' . $namaKategori);
 
         return redirect()
             ->route('kategori.index')
@@ -293,9 +305,20 @@ class KategoriController extends Controller
                 continue;
             }
 
-            $kategori->forceDelete();
-            $berhasil++;
-        }
+            $namaKategori = $kategori->nama;
+$idKategori = $kategori->id;
+
+$kategori->forceDelete();
+
+AuditHelper::catat(
+    'Hapus Permanen Kategori',
+    'Kategori',
+    $idKategori,
+    'Menghapus permanen kategori ' . $namaKategori
+);
+
+$berhasil++;
+}
 
         // Ada yang berhasil dan ada yang ditolak
         if ($berhasil > 0 && $ditolak > 0) {
