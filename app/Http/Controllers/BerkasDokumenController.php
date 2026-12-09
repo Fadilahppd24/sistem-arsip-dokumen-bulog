@@ -8,26 +8,41 @@ use Illuminate\Support\Facades\Storage;
 
 class BerkasDokumenController extends Controller
 {
+    // Untuk tombol "Lihat": PDF tampil di browser
     public function tampil(Dokumen $dokumen)
     {
-        $nama = $dokumen->nama_dokumen . '.pdf';
+        return $this->kirim($dokumen, 'inline');
+    }
 
-        // 1. Kalau file masih ada di server, pakai itu.
-        if (Storage::disk('public')->exists($dokumen->file_path)) {
-            return response()->file(
-                Storage::disk('public')->path($dokumen->file_path),
-                ['Content-Type' => 'application/pdf', 'Content-Disposition' => 'inline; filename="' . $nama . '"']
-            );
+    // Untuk tombol "Unduh": PDF terunduh
+    public function unduh(Dokumen $dokumen)
+    {
+        return $this->kirim($dokumen, 'attachment');
+    }
+
+    private function kirim(Dokumen $dokumen, string $mode)
+    {
+        $nama = str_replace('"', '', $dokumen->nama_dokumen) . '.pdf';
+        $header = [
+            'Content-Type'        => 'application/pdf',
+            'Content-Disposition' => $mode . '; filename="' . $nama . '"',
+        ];
+
+        // Kalau file masih ada di server, pakai itu
+        if ($dokumen->file_path && Storage::disk('public')->exists($dokumen->file_path)) {
+            return response()->file(Storage::disk('public')->path($dokumen->file_path), $header);
         }
 
-        // 2. Kalau tidak, ambil dari Google Drive.
+        // Kalau tidak ada, ambil dari Google Drive
         abort_unless($dokumen->drive_file_id, 404, 'File tidak ditemukan.');
 
-        $isi = app(GoogleDriveService::class)->download($dokumen->drive_file_id);
+        try {
+            $isi = app(GoogleDriveService::class)->download($dokumen->drive_file_id);
+        } catch (\Throwable $e) {
+            \Log::error('Gagal ambil PDF dari Drive: ' . $e->getMessage());
+            abort(503, 'File sedang tidak bisa diambil dari Google Drive. Coba lagi nanti.');
+        }
 
-        return response($isi, 200, [
-            'Content-Type'        => 'application/pdf',
-            'Content-Disposition' => 'inline; filename="' . $nama . '"',
-        ]);
+        return response($isi, 200, $header);
     }
 }

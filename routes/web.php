@@ -244,7 +244,7 @@ Route::put('/kategori/{kategori}', [KategoriController::class, 'update'])
     Route::get('/dokumen/{dokumen}/preview', [DokumenController::class, 'preview'])
         ->name('dokumen.preview');
 
-    Route::get('/dokumen/{dokumen}/file', [DokumenController::class, 'file'])
+    Route::get('/dokumen/{dokumen}/file', [BerkasDokumenController::class, 'tampil'])
         ->name('dokumen.file');
 
     // BARU: tampilkan PDF dari server, atau dari Google Drive kalau file server sudah tidak ada
@@ -254,7 +254,7 @@ Route::put('/kategori/{kategori}', [KategoriController::class, 'update'])
     Route::get('/dokumen/{dokumen}', [DokumenController::class, 'show'])
         ->name('dokumen.show');
 
-    Route::get('/dokumen/{dokumen}/download', [DokumenController::class, 'download'])
+    Route::get('/dokumen/{dokumen}/download', [BerkasDokumenController::class, 'unduh'])
         ->name('dokumen.download');
 
 });
